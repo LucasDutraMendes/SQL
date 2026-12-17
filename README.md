@@ -37,7 +37,15 @@ T-SQL, SQL Server, relational data querying, aggregation, window functions, CTEs
 
 ## Validation and scope
 
-All 12 modules are published. These are learning exercises, not production migrations. The scripts that alter objects or data should be executed in a disposable AdventureWorks2017 database, preferably exercise by exercise. Recorded results are historical; they have not been independently rerun after this maintenance revision.
+All 12 modules are published. These are learning exercises, not production migrations. The scripts that alter objects or data should be executed in a disposable AdventureWorks2017 database, preferably exercise by exercise. Recorded results are historical. Structural checks verify module organization and database selection. The SQL Server CI job restores a fresh official AdventureWorks2017 database for each module and reports execution failures. Engine-level results remain pending until Actions executes the job.
+
+```bash
+python -m unittest discover -s tests -p 'check_*.py' -v
+# Optional with Docker: runs against an isolated, disposable SQL Server container
+bash tests/run_sql_server.sh
+```
+
+Database source: [Microsoft AdventureWorks sample backups](https://learn.microsoft.com/en-us/sql/samples/adventureworks-install-configure). Refer to the originating distribution for its license terms; the backup is not copied into this repository.
 
 ## Author
 

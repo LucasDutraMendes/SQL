@@ -32,6 +32,16 @@ Lucas Dutra Mendes
 =============================================================
 */
 
+-- Standard session settings for indexed objects and stored procedure creation.
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+
 -- =========================================================
 -- Exercise 1 - Customer Sales Analysis
 -- =========================================================

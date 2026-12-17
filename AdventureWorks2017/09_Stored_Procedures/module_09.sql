@@ -39,6 +39,16 @@ Lucas Dutra Mendes
 =============================================================
 */
 
+-- Standard session settings for indexed objects and stored procedure creation.
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+
 -- 1 The production manager wants a reusable procedure that returns basic product information.
 -- Create a stored procedure named GetProductList.
 -- Use Production.Product.
