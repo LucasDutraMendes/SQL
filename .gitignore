@@ -1,0 +1,6 @@
+*.bak
+*.mdf
+*.ldf
+*.trn
+.vscode/
+.DS_Store
