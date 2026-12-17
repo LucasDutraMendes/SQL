@@ -26,6 +26,14 @@ https://github.com/microsoft/sql-server-samples
 
 ---
 
+## Running the scripts
+
+1. Restore the official AdventureWorks2017 backup to a disposable SQL Server database.
+2. Open the selected module in SSMS and select the restored database (not master).
+3. Run one exercise at a time. For files containing `GO`, use an SSMS/sqlcmd-compatible client.
+4. Modules 08–12 create or modify database objects. Review all statements before running them; use a fresh restored database for repeatable baseline measurements. Module 09 includes transaction demonstrations; intentional post-drop errors and committed changes are marked for manual execution.
+5. Use actual execution plans and `SET STATISTICS IO, TIME ON` for performance comparisons. Results vary by environment and existing indexes.
+
 # Modules
 
 | Module | Description |

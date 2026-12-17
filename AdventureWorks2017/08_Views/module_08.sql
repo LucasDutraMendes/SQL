@@ -47,7 +47,8 @@ Lucas Dutra Mendes
 -- Create a view named ProductList returning: ProductID ProductName ProductSubcategoryID ProductNumber ListPrice.
 -- Use Production.Product. After creating the view, query the view to return all products.
 
-CREATE VIEW ProductList AS
+GO
+CREATE OR ALTER VIEW ProductList AS
 	SELECT
 		ProductID,
 		Name AS ProductName,
@@ -55,6 +56,7 @@ CREATE VIEW ProductList AS
 		ProductNumber,
 		ListPrice
 	FROM Production.Product;
+GO
 
 SELECT * FROM ProductList;
 
@@ -118,7 +120,8 @@ ORDER BY
 -- Calculate the number of orders for each CustomerID using COUNT(). Return: CustomerID AccountNumber OrderCount.
 -- Join Sales.Customer with Sales.SalesOrderHeader and group by CustomerID and AccountNumber.
 
-CREATE VIEW CustomerOrderCount AS
+GO
+CREATE OR ALTER VIEW CustomerOrderCount AS
     SELECT
         sc.CustomerID,
         sc.AccountNumber,
@@ -129,6 +132,7 @@ CREATE VIEW CustomerOrderCount AS
     GROUP BY 
         sc.CustomerID,
         sc.AccountNumber;
+GO
 
 SELECT *
 FROM CustomerOrderCount
@@ -141,7 +145,8 @@ ORDER BY OrderCount DESC;
 -- Return: CustomerID, AccountNumber, TotalSales.
 -- Group the results by CustomerID and AccountNumber.
 
-CREATE VIEW CustomerTotalSales AS
+GO
+CREATE OR ALTER VIEW CustomerTotalSales AS
     SELECT
         sc.CustomerID,
         sc.AccountNumber,
@@ -151,7 +156,8 @@ CREATE VIEW CustomerTotalSales AS
         ON ss.CustomerID = sc.CustomerID
     GROUP BY 
         sc.CustomerID,
-        sc.AccountNumber; 
+        sc.AccountNumber;
+GO
 
 SELECT *
 FROM CustomerTotalSales; 
@@ -165,7 +171,8 @@ FROM CustomerTotalSales;
 --   ListPrice < 500       → 'Medium'
 --   ListPrice >= 500      → 'High'
 
-CREATE VIEW ProductPriceCategory AS
+GO
+CREATE OR ALTER VIEW ProductPriceCategory AS
     SELECT
         ProductID,
         Name AS ProductName,
@@ -176,6 +183,7 @@ CREATE VIEW ProductPriceCategory AS
             ELSE 'Low'
         END AS PriceCategory
     FROM Production.Product;
+GO
 
 SELECT * FROM ProductPriceCategory;
 
@@ -189,7 +197,8 @@ SELECT * FROM ProductPriceCategory;
 --   TotalSales < 50000      → 'Medium'
 --   TotalSales >= 50000     → 'High'
 
-CREATE VIEW CustomerSalesCategory AS
+GO
+CREATE OR ALTER VIEW CustomerSalesCategory AS
     SELECT
         sc.CustomerID,
         sc.AccountNumber,
@@ -205,6 +214,7 @@ CREATE VIEW CustomerSalesCategory AS
     GROUP BY
         sc.CustomerID,
         sc.AccountNumber;
+GO
 
 SELECT * FROM CustomerSalesCategory; 
 
@@ -213,6 +223,7 @@ SELECT * FROM CustomerSalesCategory;
 -- Add ProductNumber to the columns returned by the view.
 -- Keep the existing PriceCategory logic unchanged.
 
+GO
 ALTER VIEW ProductPriceCategory AS
     SELECT
         ProductID,
@@ -225,6 +236,7 @@ ALTER VIEW ProductPriceCategory AS
             ELSE 'Low'
         END AS PriceCategory
     FROM Production.Product;
+GO
 
 SELECT * FROM ProductPriceCategory;
 
@@ -236,6 +248,7 @@ SELECT * FROM ProductPriceCategory;
 --   ListPrice >= 1000     → 'High'
 -- Keep ProductID, ProductName, ProductNumber and ListPrice in the view.
 
+GO
 ALTER VIEW ProductPriceCategory AS
     SELECT
         ProductID,
@@ -248,15 +261,16 @@ ALTER VIEW ProductPriceCategory AS
             ELSE 'Low'
         END AS PriceCategory
     FROM Production.Product;
+GO
 
 SELECT * FROM ProductPriceCategory; 
 
 -- 11 The sales team no longer needs the CustomerOrderCount report.
 -- Drop the CustomerOrderCount view.
 
-DROP VIEW CustomerOrderCount; 
+DROP VIEW IF EXISTS CustomerOrderCount; 
 
-SELECT * FROM CustomerOrderCount;
+-- Expected failure after DROP (run manually): SELECT * FROM CustomerOrderCount;
 
 
 -- 12 The sales manager wants a reusable report showing customers whose total sales are above the average customer sales.
@@ -265,7 +279,8 @@ SELECT * FROM CustomerOrderCount;
 -- Then compare each customer's TotalSales with the average TotalSales across all customers.
 -- Return: CustomerID, AccountNumber, TotalSales.
 
-CREATE VIEW CustomersAboveAverageSales AS
+GO
+CREATE OR ALTER VIEW CustomersAboveAverageSales AS
 WITH CTETotalSales AS
 (
     SELECT
@@ -286,7 +301,8 @@ SELECT
 FROM CTETotalSales
 WHERE TotalSales > (
     SELECT AVG(TotalSales)
-    FROM CTETotalSales); 
+    FROM CTETotalSales);
+GO
 
 SELECT *
 FROM CustomersAboveAverageSales
@@ -299,7 +315,8 @@ ORDER BY TotalSales DESC;
 -- Use a subquery to calculate the average ListPrice.
 -- Return only products whose ListPrice is above the overall average.
 
-CREATE VIEW ProductsAboveAveragePrice AS
+GO
+CREATE OR ALTER VIEW ProductsAboveAveragePrice AS
     SELECT
         ProductID,
         Name AS ProductName,
@@ -309,6 +326,7 @@ CREATE VIEW ProductsAboveAveragePrice AS
         SELECT
             AVG(ListPrice) 
         FROM Production.Product);
+GO
 
 SELECT * FROM ProductsAboveAveragePrice;
 
@@ -318,14 +336,16 @@ SELECT * FROM ProductsAboveAveragePrice;
 -- Return only: CustomerID, AccountNumber, TerritoryID.
 -- Do not include sensitive or unnecessary columns from the base table.
 
-CREATE VIEW CustomerBasicInfo AS
+GO
+CREATE OR ALTER VIEW CustomerBasicInfo AS
     SELECT
         CustomerID,
         AccountNumber,
         TerritoryID
     FROM Sales.Customer;
+GO
 
-GRANT SELECT ON CustomerBasicInfo TO dbo;
+-- dbo already has ownership privileges; grant access to SalesReaders in exercise 15.
 
 SELECT * FROM CustomerBasicInfo; 
 
@@ -335,7 +355,8 @@ SELECT * FROM CustomerBasicInfo;
 -- Do not grant the permission directly to an individual user.
 -- Verify that the role exists and that the permission was granted.
 
-CREATE ROLE SalesReaders;
+IF DATABASE_PRINCIPAL_ID(N'SalesReaders') IS NULL
+    CREATE ROLE SalesReaders;
 
 GRANT SELECT ON CustomerBasicInfo TO SalesReaders; 
 
@@ -361,15 +382,25 @@ WHERE OBJECT_NAME(dp.major_id) = 'CustomerBasicInfo'
 -- Use SCHEMABINDING.
 -- Then create a UNIQUE CLUSTERED INDEX on CustomerID.
 
-CREATE VIEW dbo.CustomerOrderSummary
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+CREATE OR ALTER VIEW dbo.CustomerOrderSummary
 WITH SCHEMABINDING
 AS
 SELECT
     CustomerID,
     COUNT_BIG(*) AS NumberOfOrders
 FROM Sales.SalesOrderHeader
-GROUP BY CustomerID; 
+GROUP BY CustomerID;
+GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.CustomerOrderSummary') AND name = N'IX_CustomerOrderSummary')
 CREATE UNIQUE CLUSTERED INDEX IX_CustomerOrderSummary
 ON dbo.CustomerOrderSummary(CustomerID);
 
@@ -380,7 +411,8 @@ ON dbo.CustomerOrderSummary(CustomerID);
 -- Calculate TotalSales with SUM(TotalDue).
 -- Group the results by CustomerID and AccountNumber.
 
-CREATE VIEW dbo.CustomerSalesReport AS
+GO
+CREATE OR ALTER VIEW dbo.CustomerSalesReport AS
 SELECT
     sc.CustomerID,
     sc.AccountNumber,
@@ -391,6 +423,7 @@ INNER JOIN Sales.SalesOrderHeader AS ss
 GROUP BY
     sc.CustomerID,
     sc.AccountNumber;
+GO
 
 SELECT * FROM dbo.CustomerSalesReport
 ORDER BY TotalSales;
@@ -405,7 +438,8 @@ ORDER BY TotalSales;
 --   TotalSales >= 50000     → 'High'
 -- Use Sales.Customer and Sales.SalesOrderHeader.
 
-CREATE VIEW CustomerSalesPerformance AS
+GO
+CREATE OR ALTER VIEW CustomerSalesPerformance AS
 SELECT
     sc.CustomerID,
     sc.AccountNumber,
@@ -421,6 +455,7 @@ INNER JOIN Sales.SalesOrderHeader AS ss
 GROUP BY
     sc.CustomerID,
     sc.AccountNumber;
+GO
 
 SELECT * FROM CustomerSalesPerformance;
 
@@ -442,7 +477,8 @@ SELECT * FROM CustomerSalesPerformance;
 --   - calculate the average value per order.
 -- Use Sales.Customer and Sales.SalesOrderHeader.
 
-CREATE VIEW CustomerPerformanceReport AS
+GO
+CREATE OR ALTER VIEW CustomerPerformanceReport AS
 SELECT
     sc.CustomerID,
     sc.AccountNumber,
@@ -460,6 +496,7 @@ INNER JOIN Sales.SalesOrderHeader AS ss
 GROUP BY
     sc.CustomerID,
     sc.AccountNumber;
+GO
 
 SELECT * FROM CustomerPerformanceReport;
 
