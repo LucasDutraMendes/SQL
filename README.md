@@ -37,7 +37,7 @@ T-SQL, SQL Server, relational data querying, aggregation, window functions, CTEs
 
 ## Validation and scope
 
-All 12 modules are published. These are learning exercises, not production migrations. The scripts that alter objects or data should be executed in a disposable AdventureWorks2017 database, preferably exercise by exercise. Recorded results are historical. Structural checks verify module organization and database selection. The SQL Server CI job restores a fresh official AdventureWorks2017 database for each module and reports execution failures. Engine-level results remain pending until Actions executes the job.
+All 12 modules are published. These are learning exercises, not production migrations. The scripts that alter objects or data should be executed in a disposable AdventureWorks2017 database, preferably exercise by exercise. Recorded results are historical. Structural checks verify module organization and database selection. The SQL Server CI job restores a fresh official AdventureWorks2017 database for each module and reports execution failures. On 17 December 2026, all 12 modules completed against separate restored AdventureWorks2017 databases in SQL Server 2022. [Verified workflow run](https://github.com/LucasDutraMendes/SQL/actions/runs/50140095351). The recorded performance benchmarks remain historical; execution success does not independently validate each query's business semantics.
 
 ```bash
 python -m unittest discover -s tests -p 'check_*.py' -v
