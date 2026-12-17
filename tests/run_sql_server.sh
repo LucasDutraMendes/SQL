@@ -8,7 +8,7 @@ trap 'docker rm -f "$container" >/dev/null 2>&1 || true; rm -f "$backup"' EXIT
 curl -fsSL --retry 3 https://github.com/microsoft/sql-server-samples/releases/download/adventureworks/AdventureWorks2017.bak -o "$backup"
 docker run --name "$container" -d -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD="$password" mcr.microsoft.com/mssql/server:2022-latest >/dev/null
 sql() {
-  docker exec -i -e SQLCMDPASSWORD="$password" "$container" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b "$@"
+  docker exec -i -e SQLCMDPASSWORD="$password" "$container" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -I -b "$@"
 }
 ready=0
 for _ in $(seq 1 90); do
